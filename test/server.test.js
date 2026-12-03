@@ -27,6 +27,12 @@ test('proxy streams openai + anthropic, lists models, blocks private', async (t)
   assert.equal(await deltas(await post('/api/chat', { provider: 'anthropic', baseUrl: m, model: 'x', messages: [{ role: 'user', content: 'hi' }] })), 'Hi!');
   assert.deepEqual((await (await post('/api/models', { provider: 'openai', baseUrl: m })).json()).models, ['a', 'b']);
   assert.equal((await fetch(base + '/')).status, 200);
+  const t1 = await (await post('/api/test', { provider: 'openai', baseUrl: m })).json();
+  assert.ok(t1.ok && t1.models.length === 2);
+  const t2 = await (await post('/api/test', { provider: 'openai', baseUrl: m, model: 'x' })).json();
+  assert.ok(t2.ok && /Hel/.test(t2.message));
+  const t3 = await (await post('/api/test', { provider: 'openai', baseUrl: 'http://127.0.0.1:1', model: 'x' })).json();
+  assert.equal(t3.ok, false);
   assert.notEqual((await fetch(base + '/..%2fserver.js')).status, 200);
 });
 

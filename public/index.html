@@ -49,7 +49,14 @@
     </label>
     <label>Base URL <input id="fBase" placeholder="https://api.openai.com/v1"></label>
     <label>API Key <input id="fKey" type="password" autocomplete="off" placeholder="sk-..."></label>
-    <label>ডিফল্ট মডেল (ঐচ্ছিক) <input id="fModel" placeholder="gpt-4o-mini"></label>
+    <label>ডিফল্ট মডেল (ঐচ্ছিক) <input id="fModel" list="fModelList" placeholder="gpt-4o-mini"><datalist id="fModelList"></datalist></label>
+    <div class="row wrap">
+      <button type="button" id="fTest" class="ghost">API টেস্ট</button>
+      <button type="button" id="fFetch" class="ghost">মডেল ফেচ</button>
+      <button type="button" id="fTestModel" class="ghost">মডেল টেস্ট</button>
+    </div>
+    <div id="fStatus" class="status" hidden></div>
+    <div id="modelPick"></div>
     <p class="hint">Key শুধু আপনার ব্রাউজারে (localStorage) সেভ থাকে। চ্যাটের সময় সার্ভার শুধু প্রক্সি হিসেবে কাজ করে, কিছু সংরক্ষণ করে না।</p>
     <div class="row">
       <button type="button" id="fSave">সেভ</button>

@@ -177,14 +177,51 @@
     const box = $('apiItems'); box.innerHTML = '';
     apis.forEach((a) => {
       const d = document.createElement('div'); d.className = 'apiItem';
-      d.innerHTML = `<div>${esc(a.name)}<small>${esc(a.provider)} · ${esc(a.baseUrl || PRESETS[a.provider])}</small></div><div><button type="button" class="ghost">এডিট</button><button type="button" class="ghost">মুছুন</button></div>`;
-      const [ed, del] = d.querySelectorAll('button');
+      d.innerHTML = `<div>${esc(a.name)}<small>${esc(a.provider)} · ${esc(a.baseUrl || PRESETS[a.provider])}</small></div><div><button type="button" class="ghost">টেস্ট</button><button type="button" class="ghost">এডিট</button><button type="button" class="ghost">মুছুন</button></div>`;
+      const [tst, ed, del] = d.querySelectorAll('button');
+      tst.onclick = () => runTest({ provider: a.provider, baseUrl: a.baseUrl, apiKey: a.key, model: a.model }, `"${a.name}" টেস্ট হচ্ছে`);
       ed.onclick = () => { editingId = a.id; $('formTitle').textContent = 'API এডিট'; $('fName').value = a.name; $('fProvider').value = a.provider; $('fBase').value = a.baseUrl || ''; $('fKey').value = a.key || ''; $('fModel').value = a.model || ''; };
       del.onclick = () => { apis = apis.filter((x) => x.id !== a.id); chats.forEach((c) => { if (c.apiId === a.id) c.apiId = apis[0]?.id || null; }); persist(); renderApis(); render(); };
       box.appendChild(d);
     });
   }
-  function resetForm() { editingId = null; $('formTitle').textContent = 'নতুন API যোগ করুন'; ['fName', 'fBase', 'fKey', 'fModel'].forEach((i) => { $(i).value = ''; }); }
+  const formCfg = () => ({ provider: $('fProvider').value, baseUrl: $('fBase').value.trim(), apiKey: $('fKey').value.trim(), model: $('fModel').value.trim() });
+  function status(kind, text) { const el = $('fStatus'); el.hidden = false; el.className = `status ${kind}`; el.textContent = text; }
+  async function runTest(cfg, label) {
+    status('wait', `${label}…`);
+    try {
+      const r = await fetch('/api/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cfg) });
+      const j = await r.json();
+      if (j.ok) status('ok', `${j.message} · ${j.ms}ms`); else status('bad', `✗ ${j.error || 'ব্যর্থ'}${j.ms ? ` · ${j.ms}ms` : ''}`);
+      return j;
+    } catch (e) { status('bad', `✗ ${e.message}`); return { ok: false }; }
+  }
+  function showModels(models) {
+    $('fModelList').innerHTML = ''; $('modelPick').innerHTML = '';
+    models.forEach((m) => {
+      $('fModelList').appendChild(new Option(m, m));
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = m;
+      if (m === $('fModel').value.trim()) b.className = 'sel';
+      b.onclick = () => { $('fModel').value = m; showModels(models); status('wait', `মডেল বেছে নেওয়া হয়েছে: ${m} — "মডেল টেস্ট" চাপুন`); };
+      $('modelPick').appendChild(b);
+    });
+  }
+  $('fTest').onclick = async () => { const j = await runTest({ ...formCfg(), model: '' }, 'API যাচাই হচ্ছে'); if (j.ok && j.models) showModels(j.models); };
+  $('fFetch').onclick = async () => {
+    const j = await runTest({ ...formCfg(), model: '' }, 'মডেল ফেচ হচ্ছে');
+    if (j.ok) { showModels(j.models); status('ok', `${j.models.length}টি মডেল পাওয়া গেছে — একটি বেছে নিন`); }
+  };
+  $('fTestModel').onclick = async () => {
+    const cfg = formCfg();
+    if (!cfg.model) return status('bad', 'আগে একটি মডেল বেছে নিন বা লিখুন');
+    const j = await runTest(cfg, `মডেল "${cfg.model}" টেস্ট হচ্ছে`);
+    if (!j.ok) $('fStatus').textContent += ' — অন্য মডেল বেছে নিন বা "মডেল ফেচ" করুন';
+  };
+  function resetForm() {
+    editingId = null; $('formTitle').textContent = 'নতুন API যোগ করুন';
+    ['fName', 'fBase', 'fKey', 'fModel'].forEach((i) => { $(i).value = ''; });
+    $('fStatus').hidden = true; $('modelPick').innerHTML = ''; $('fModelList').innerHTML = '';
+  }
   $('fProvider').onchange = () => { $('fBase').placeholder = PRESETS[$('fProvider').value]; };
   $('manageApis').onclick = () => { renderApis(); $('apiDlg').showModal(); };
   $('apiClose').onclick = () => $('apiDlg').close();
