@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ai-Chat</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <h1>Ai-Chat</h1>
+      <button id="newChat" title="New chat">＋ নতুন চ্যাট</button>
+    </div>
+    <ul id="chatList"></ul>
+    <div class="side-foot">
+      <button id="manageApis">⚙ API সেটিংস</button>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <button id="menu" class="icon">☰</button>
+      <select id="apiSelect"></select>
+      <select id="modelSelect"></select>
+      <button id="sysBtn" class="icon" title="System prompt">System</button>
+    </header>
+    <div id="messages"></div>
+    <form id="composer">
+      <textarea id="input" rows="1" placeholder="মেসেজ লিখুন… (Enter পাঠাতে, Shift+Enter নতুন লাইন)"></textarea>
+      <button id="send" type="submit">পাঠান</button>
+    </form>
+  </main>
+</div>
+
+<dialog id="apiDlg">
+  <form method="dialog" id="apiForm">
+    <h2>API কানেকশন</h2>
+    <div id="apiItems"></div>
+    <hr>
+    <h3 id="formTitle">নতুন API যোগ করুন</h3>
+    <label>নাম <input id="fName" placeholder="My OpenAI" required></label>
+    <label>প্রোভাইডার
+      <select id="fProvider">
+        <option value="openai">OpenAI / OpenAI-compatible</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="gemini">Google Gemini</option>
+      </select>
+    </label>
+    <label>Base URL <input id="fBase" placeholder="https://api.openai.com/v1"></label>
+    <label>API Key <input id="fKey" type="password" autocomplete="off" placeholder="sk-..."></label>
+    <label>ডিফল্ট মডেল (ঐচ্ছিক) <input id="fModel" placeholder="gpt-4o-mini"></label>
+    <p class="hint">Key শুধু আপনার ব্রাউজারে (localStorage) সেভ থাকে। চ্যাটের সময় সার্ভার শুধু প্রক্সি হিসেবে কাজ করে, কিছু সংরক্ষণ করে না।</p>
+    <div class="row">
+      <button type="button" id="fSave">সেভ</button>
+      <button type="button" id="fCancel" class="ghost">বাতিল</button>
+      <button type="button" id="apiClose" class="ghost">বন্ধ করুন</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sysDlg">
+  <form method="dialog">
+    <h2>System prompt</h2>
+    <textarea id="sysText" rows="6" placeholder="You are a helpful assistant."></textarea>
+    <label>Temperature <input id="temp" type="number" min="0" max="2" step="0.1" placeholder="default"></label>
+    <label>Max tokens <input id="maxTok" type="number" min="1" placeholder="default"></label>
+    <div class="row"><button value="ok">সেভ</button></div>
+  </form>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>
